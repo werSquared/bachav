@@ -9,7 +9,7 @@
 
 static constexpr char fmt1_prompt_cwd[] = "bcv@%s -> ";
 static constexpr char msg_prompt_no_cwd[] = "bcv@:< -> ";
-
+// the fuck does fmt mean -- wer
 static constexpr char fmt1_unrecognized_command[] = "Sorry, %s is not a command we recognize.\n";
 static constexpr char fmt2_help_output[] = "%s: %s\n";
 

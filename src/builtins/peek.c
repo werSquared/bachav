@@ -4,6 +4,16 @@
 #include <sys/stat.h>
 #include "builtins/builtins.h"
 #include "flag_util.h"
+#include "helpers/bcv.h"
+static char* swap_shortcut()
+{
+    if (!bcv_exists()) return ":(";
+    char* file = bcv_get_file("shrx.bvs");
+    FILE *f = fopen(file, "r");
+        // nevermind I give up -- wer
+    fclose(f);
+
+}
 
 bool cmd_peek(int argc, char *argv[]) {
     if (argc < 2)
@@ -18,8 +28,6 @@ bool cmd_peek(int argc, char *argv[]) {
     if (flag_count == 0) {
         dir = opendir(argv[1]);
     } else if (flag_count == 1 && argc != 3) {
-        //puts("DEBUG-3 : in that one else if block");
-        //printf("DEBUG-4: argc =%d\n", argc);
         printf("Error: Expected 2 arguments, got %d\n", argc-1);
         return false;
     } else if (flag_count == 1) {
@@ -95,4 +103,3 @@ bool cmd_peek(int argc, char *argv[]) {
     closedir(dir);
     return true;
 }
-
