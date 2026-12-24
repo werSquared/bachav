@@ -1,4 +1,3 @@
-#include <stdlib.h>
 #include "compat.h"
 #include "builtins/builtins.h"
 

@@ -1,5 +1,3 @@
-#include <stdio.h>
-#include <string.h>
 #include "compat.h"
 #include "builtins/builtins.h"
 
@@ -24,11 +22,11 @@ int main(void) {
         char cwd[compat_path_max];
 
         if (compat_get_cwd(cwd, sizeof cwd) != nullptr)
-            printf(fmt1_prompt_cwd, cwd);
+            COMPAT_PRINT(fmt1_prompt_cwd, cwd);
         else
-            printf(msg_prompt_no_cwd);
+            COMPAT_PRINT(msg_prompt_no_cwd);
 
-        if (fgets(buffer, sizeof buffer, stdin) == nullptr)
+        if (compat_fgets(buffer, sizeof buffer, COMPAT_STDIN) == nullptr)
             break;
 
         char* tok = strtok(buffer, arg_delim);
@@ -48,14 +46,14 @@ int main(void) {
                 break;
 
         if (cmd_index >= builtin_commands_length) {
-            printf(fmt1_unrecognized_command, argv[0]);
+            COMPAT_PRINT(fmt1_unrecognized_command, argv[0]);
             continue;
         }
 
         auto cmd = builtin_commands[cmd_index];
 
         if (argc > 1 && argv[1][0] == help_char)
-            printf(fmt2_help_output, cmd.name, cmd.help);
+            COMPAT_PRINT(fmt2_help_output, cmd.name, cmd.help);
         else
             cmd.func(argc, argv);
     }

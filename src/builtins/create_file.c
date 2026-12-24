@@ -1,20 +1,20 @@
-#include <stdio.h>
 #include "builtins/builtins.h"
+#include "compat.h"
 
 bool cmd_create_file(int argc, char* argv[]) {
     if (argc != 2) {
-        printf("Error: Expected 1 argument, got %d\n", argc - 1);
+        COMPAT_PRINT("Error: Expected 1 argument, got %d\n", argc - 1);
         return false;
     }
 
-    FILE* file = fopen(argv[1], "w");
+    compat_file_t file = COMPAT_OPEN(argv[1], COMPAT_O_WRITE);
 
-    if (file == nullptr) {
-        printf("Unknown error creating file\n");
+    if (file == (compat_file_t)NULL) {
+        COMPAT_PRINT("Unknown error creating file\n");
         return false;
     } else {
-        fclose(file);
-        printf("Successfully created '%s'\n", argv[1]);
+        COMPAT_CLOSE(file);
+        COMPAT_PRINT("Successfully created '%s'\n", argv[1]);
         return true;
     }
 

@@ -1,17 +1,16 @@
-#include <stdio.h>
-#include <string.h>
 #include "builtins/builtins.h"
+#include "compat.h"
 
 static bool write_shortcut(const char* name, const char* dir) {
-    FILE* f = fopen("./data/shrx.bvs", "a");
+    compat_file_t file = COMPAT_OPEN("./data/shrx.bvs", COMPAT_O_APPEND);
 
-    if (f == NULL) {
-        printf("Something went wrong trying to save your shortcut.\n");
+    if (file == (compat_file_t)NULL) {
+        COMPAT_PRINT("Something went wrong trying to save your shortcut.\n");
         return false;
     }
 
-    fprintf(f, "%s>%s\n", name, dir);
-    fclose(f);
+    COMPAT_FPRINT(file, "%s>%s\n", name, dir);
+    COMPAT_CLOSE(file);
 
     return true;
 }
@@ -24,23 +23,23 @@ bool cmd_create_shortcut(int argc, char* argv[]) {
     if (argc == 3 && strcmp(argv[1], "define")) {
         define = true;
     } else if (argc == 2 && strcmp(argv[2], "list")) {
-        FILE* shortcut_file = fopen("./data/shrx.bvs", "r");
-        if (shortcut_file == nullptr) {
-            printf("Error: No shortcuts saved yet.\n");
+        compat_file_t shortcut_file = COMPAT_OPEN("./data/shrx.bvs", COMPAT_O_READ);
+        if (shortcut_file == (compat_file_t)NULL) {
+            COMPAT_PRINT("Error: No shortcuts saved yet.\n");
             return false;
         }
 
         char line[4100];
-        while (fgets(line, sizeof line, shortcut_file) != nullptr)
-            printf("%s\n", line);
+        while (compat_fgets(line, sizeof line, shortcut_file) != nullptr)
+            COMPAT_PRINT("%s\n", line);
 
-        fclose(shortcut_file);
+        COMPAT_CLOSE(shortcut_file);
     }
 
     if (define) {
         bool succeeded = write_shortcut(argv[2], argv[3]);
         if (!succeeded) {
-            puts("Something went wrong trying to save your shortcut");
+            COMPAT_PRINT("Something went wrong trying to save your shortcut\n");
             return false;
         }
     }

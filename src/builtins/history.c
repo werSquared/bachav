@@ -1,7 +1,7 @@
-#include <stdio.h>
+#include "compat.h"
 
 bool cmd_hist()
 {
-    printf("(Not yet implemented)\n");
+    COMPAT_PRINT("(Not yet implemented)\n");
     return true;
 }

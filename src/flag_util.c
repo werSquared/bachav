@@ -1,4 +1,8 @@
+#ifdef SKLAPA_C
+#include <sklapa/str.h>
+#else
 #include <string.h>
+#endif
 
 bool has_flag(int argc, char* argv[], char* flag) {
     for (int i = 0; i < argc; i++)

@@ -1,19 +1,19 @@
 #include "compat.h"
-#include <stdio.h>
 
 #ifdef SKLAPA_C
-#include <unistd.h>
+#include <sklapa/console.h>
+#include <sklapa/fs.h>
 #else
+#include <stdio.h>
 #include <unistd.h>
 #include <sys/stat.h>
 #include <stdlib.h>
-#include <dirent.h>
 #include <limits.h>
 #endif
 
 const size_t compat_path_max =
 #ifdef SKLAPA_C
-    path_max
+    dir_entry_max_path_len
 #else
     PATH_MAX
 #endif
@@ -28,10 +28,27 @@ const int compat_exit_success =
     ;
 
 [[nodiscard]]
+char *
+compat_fgets(char *nonnull buffer,
+             int size,
+             compat_file_t stream)
+{
+#ifdef SKLAPA_C
+    return get(stream, buffer, size) < 0 ? nullptr : buffer;
+#else
+    return fgets(buffer, size, stream);
+#endif
+}
+
+[[nodiscard]]
 int
 compat_chdir(const char *path)
 {
+#ifdef SKLAPA_C
+    return set_current_dir(path);
+#else
     return chdir(path);
+#endif
 }
 
 [[nodiscard]]
@@ -40,7 +57,7 @@ compat_mkdir(const char *path,
              uint32_t mode)
 {
 #ifdef SKLAPA_C
-    return mkdir(path);
+    return create(path, DIR_ENTRY_DIR);
 #else
     return mkdir(path, mode);
 #endif
@@ -58,15 +75,15 @@ int
 compat_is_dir(const char *path)
 {
 #ifdef SKLAPA_C
-    uint8_t eid;
-    if (get_entry(path, &eid) < 0)
+    fd_t fd = open(path, 0);
+    if (fd < 0)
         return -1;
 
-    bool is_dir;
-    if (entry_is_dir(eid, &is_dir) < 0)
+    struct dir_entry_info info;
+    if (entry_info(fd, &info) < 0)
         return -1;
 
-    return is_dir ? 1 : 0;
+    return info.kind;
 #else
     struct stat st;
 
@@ -85,28 +102,25 @@ compat_remove(const char *path)
 }
 
 [[nodiscard]]
-const void *
+compat_dir_t
 compat_open_dir(const char *path)
 {
 #ifdef SKLAPA_C
-    return (void *)open_dir
+    return open(path, OPEN_DIR);
 #else
-    return opendir
+    return opendir(path);
 #endif
-    (path);
 }
 
 [[nodiscard]]
-const void *
-compat_read_dir(const void *dir)
+compat_dirent_t
+compat_read_dir(compat_dir_t dir)
 {
 #ifdef SKLAPA_C
-    static uint8_t eid_handles[256];
-    uint8_t handle_id = (uint8_t)(uintptr_t)dir;
-    uint8_t out = eid_handles[handle_id];
-
-    eid_handles[handle_id] = next_entry(out);
-    return (void *)(uintptr_t)out;
+    static struct dir_entry_info info;
+    if (read((uintptr_t)dir, &info, sizeof info) < sizeof info)
+        return nullptr;
+    return &info;
 #else
     return readdir((void *)dir);
 #endif
@@ -117,10 +131,11 @@ const char *nullable
 compat_get_dir_entry_name(const void *dir_entry)
 {
 #ifdef SKLAPA_C
-    static char dir_entry_name_buf[path_max];
-    if (entry_name((int)dir_entry, dir_entry_name_buf) < 0)
+
+    const struct dir_entry_info *info = dir_entry;
+    if (info == nullptr)
         return nullptr;
-    return dir_entry_name_buf;
+    return info->name;
 #else
     struct dirent *dentry = (void *)dir_entry;
     return dentry->d_name;
@@ -128,7 +143,7 @@ compat_get_dir_entry_name(const void *dir_entry)
 }
 
 void
-compat_close_dir(const void *dir)
+compat_close_dir(compat_dir_t dir)
 {
 #ifdef SKLAPA_C
     (void)dir;
@@ -143,7 +158,7 @@ compat_get_cwd(char *buf,
                size_t size)
 {
 #ifdef SKLAPA_C
-    return get_current_dir(buf);
+    return get_current_dir(buf) < 0 ? nullptr : buf;
 #else
     return getcwd(buf, size);
 #endif
@@ -153,7 +168,7 @@ void
 compat_clear_screen(void)
 {
 #ifdef SKLAPA_C
-    clear_console();
+    clear();
 #else
     printf("\033[2J\033[H");
     fflush(stdout);
@@ -164,7 +179,7 @@ void
 compat_print_error(const char *nullable msg)
 {
 #ifdef SKLAPA_C
-    print_err(msg);
+    print_str(msg);
 #else
     perror(msg);
 #endif
