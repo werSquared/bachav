@@ -44,7 +44,7 @@ Don't be shy to ask! Collaboration and usage are welcome, I just want to be noti
 | `peek` | Lists directory contents |
 | `gtn` | Creates a new directory and changes into it |
 | `quit` | Exits Bachav. |
-| `go` | Changes current working directory |
+| `goto` | Changes current working directory |
 | `del` | Deletes files and directories |
 
 *Command availability and functionality may change during development.*
