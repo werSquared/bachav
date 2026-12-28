@@ -1,9 +1,10 @@
 #include "compat.h"
 #include "builtins/builtins.h"
 #include "flag_util.h"
+#include <stdlib.h>
 
 bool cmd_peek(int argc, char *argv[]) {
-    short flag_count = get_flag_count(argc, argv);
+    const short flag_count = get_flag_count(argc, argv);
     if (argc < 2)
         argv[1] = ".";
     // I'm not sure that this works -- wer
@@ -15,6 +16,10 @@ bool cmd_peek(int argc, char *argv[]) {
     bool flag_dir = has_flag(argc, argv, "+dir");
     bool flag_file = has_flag(argc, argv, "+file");
     compat_dir_t dir = (compat_dir_t)NULL;
+    if (!hasflags && strcmp(argv[1], "\\\\") == 0 )
+        argv[1] = getenv("HOME");
+    else if (strcmp(argv[argc-1], "\\\\" ) == 0 )
+        argv[argc-1] = getenv("HOME");
 
     if (flag_count == 0) {
         dir = compat_open_dir(argv[1]);
@@ -23,8 +28,8 @@ bool cmd_peek(int argc, char *argv[]) {
         return false;*/
     else if (flag_count == 1) {
         dir = compat_open_dir(argv[2]);
-    } else if (flag_count >= 2){
-        COMPAT_PUTS("Error: Too many flags\n");
+    } else if (flag_dir && flag_long){
+        COMPAT_PUTS("Error: flag '+dir' isn't compatible with '+long'\n");
         return false;
     }
 
@@ -100,4 +105,3 @@ bool cmd_peek(int argc, char *argv[]) {
     compat_close_dir(dir);
     return true;
 }
-

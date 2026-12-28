@@ -10,4 +10,3 @@ bool cmd_list_commands(int argc, char* argv[]) {
 
     return true;
 }
-

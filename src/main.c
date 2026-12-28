@@ -1,10 +1,9 @@
 #include "compat.h"
 #include "builtins/builtins.h"
-
 static constexpr char fmt1_prompt_cwd[] = "bcv@%s -> ";
 static constexpr char msg_prompt_no_cwd[] = "bcv@:< -> ";
 
-static constexpr char fmt1_unrecognized_command[] = "Sorry, %s is not a command we recognize.\n";
+static constexpr char fmt1_unrecognized_command[] = "Sorry, '%s' is not a command we recognize.\n";
 static constexpr char fmt2_help_output[] = "%s: %s\n";
 
 static constexpr char arg_delim[] = " \t\n";
@@ -51,9 +50,10 @@ int main(void) {
         }
 
         auto cmd = builtin_commands[cmd_index];
-
         if (argc > 1 && argv[1][0] == help_char)
+        {
             COMPAT_PRINT(fmt2_help_output, cmd.name, cmd.help);
+        }
         else
             cmd.func(argc, argv);
     }

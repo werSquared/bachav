@@ -49,7 +49,7 @@ bool cmd_delete(int argc, char* argv[]) {
             COMPAT_PRINT("Error: Expected 'del +dir <directory>'\n");
             return false;
         }
-
+        char *deleted = argv[2];
         if (!delete_dir(argv[2]))
             return false;
 
@@ -71,4 +71,3 @@ bool cmd_delete(int argc, char* argv[]) {
     COMPAT_PRINT("Successfully deleted '%s'\n", argv[1]);
     return true;
 }
-

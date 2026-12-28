@@ -1,5 +1,6 @@
 #include "compat.h"
-#include "builtins/builtins.h""
+//#include "builtins/builtins.h"
+
 /*
  * Note:
  * Please do NOT delete the debug prints
@@ -30,16 +31,17 @@ char
         return ":(";
     }
     char *_path = path;
-    if (mkdir(path, 0700) == 0 )
+    if (compat_mkdir(path, 0700) == 0 )
     {
         //puts("_bcv_get_dir_3");
         return _path;
     }
-    if (errno == EEXIST) {
+    /*if (errno == EEXIST) {
 
         //puts("_bcv_get_dir_4");
         return _path; // "already exists"
     }
+    */
     perror(NULL);
     //puts("_bcv_get_dir_5");
     return ":(";
@@ -68,28 +70,4 @@ char
     strcat(buffer, file);
     char *result = buffer;
     return result;
-}
-
-bool bcv_get_shrx(const char *name, char *out, size_t out_size)
-{
-    char *file = bcv_get_file("shrx.bvs");
-    compat_file_t f = fopen(file, "r");
-    char buffer[4100];
-    bool found = false;
-    while (compat_fgets(buffer, sizeof buffer, f) != NULL)
-    {
-        buffer[strcspn(buffer, "\r\n")] = '\0'; // remove new line
-        char *separator = strchr(buffer, '>');
-        if (separator == NULL)
-            continue;
-        *separator = '\0';
-        char *path = separator+1;
-        if (strcmp(buffer, name) == 0)
-        {
-            COMPAT_SNPRINTF(out, out_size, "%s", path);
-            found = true;
-        }
-    }
-    COMPAT_CLOSE(f);
-    return found;
 }
